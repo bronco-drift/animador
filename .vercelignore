@@ -1,0 +1,4 @@
+# El servidor local no va al deploy: en Vercel los archivos se sirven estáticos.
+server.js
+herramientas/
+LEEME.md

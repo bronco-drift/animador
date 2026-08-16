@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Logo — crear y animar</title>
+<meta name="description" content="Creador de logos vectoriales y animador de SVG, con exportación a SVG, HTML y CSS.">
+<link rel="stylesheet" href="estilo.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="theme-color" content="#faf9f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Logo">
+</head>
+<body data-tab="crear">
+
+<header>
+  <div class="marca">Logo</div>
+  <!-- ES: El "›" en el medio es para que se lean como una secuencia y no como
+       dos herramientas sueltas: primero lo dibujás, después lo movés. -->
+  <div class="tabs">
+    <button data-tab-btn="crear" data-activo="true">Crear</button>
+    <span class="flechaTab">›</span>
+    <button data-tab-btn="animar">Animar</button>
+  </div>
+
+  <!-- ============ acciones de Crear ============ -->
+  <div class="ctrl" data-de="crear">
+    <button class="chico" id="btnDeshacer" title="Ctrl+Z" disabled>↺ Deshacer</button>
+    <button class="chico" id="btnRehacer" title="Ctrl+Shift+Z" disabled>↻ Rehacer</button>
+    <div class="crece"></div>
+    <button class="plano" id="btnAbrirLogo">Abrir</button>
+    <button class="plano" id="btnGuardarLogo">Guardar</button>
+    <button class="plano" id="btnCopiarSvg">Copiar código</button>
+    <button id="btnDescargar">Descargar…</button>
+    <button id="btnAnimarEste">Animar este logo →</button>
+  </div>
+
+  <!-- ============ controles del Animador ============ -->
+  <div class="ctrl" data-de="animar">
+    <div class="sep"></div>
+    <button id="btnAbrir">Abrir SVG…</button>
+    <button class="plano" id="btnPegar">Pegar código</button>
+    <div class="sep"></div>
+    <div class="campo">
+      <label for="inDur">Dura</label>
+      <input type="number" id="inDur" min="0.2" max="20" step="0.1" value="1.6"><span class="um">s</span>
+    </div>
+    <div class="campo">
+      <label for="inRep">Repetir</label>
+      <select id="inRep"><option value="una">una vez</option><option value="bucle">en bucle</option></select>
+    </div>
+    <div class="campo">
+      <label for="inTrig">Arranca</label>
+      <select id="inTrig">
+        <option value="carga">al cargar</option>
+        <option value="scroll">al aparecer</option>
+        <option value="hover">con el mouse encima</option>
+      </select>
+    </div>
+    <div class="crece"></div>
+    <button class="plano" id="btnGuardar">Guardar</button>
+    <button class="plano" id="btnCargarProy">Abrir proyecto</button>
+    <button class="fuerte" id="btnExportar">Exportar</button>
+  </div>
+</header>
+
+
+<!-- =====================================================================
+     PESTAÑA: CREAR
+     ===================================================================== -->
+<main data-de="crear">
+  <div class="cambiaPanel">
+    <button data-panel="izq" data-activo="true">Figuras</button>
+    <button data-panel="der">Propiedades</button>
+  </div>
+  <!-- ES: Agregar va PRIMERO y la lista después: ese es el orden en que pasan
+       las cosas. Antes se entraba a una lista de una sola figura y los botones
+       para poner algo eran el grupo más chico y más abajo de la pantalla. -->
+  <aside class="izq">
+    <div class="cabecerita"><h2>Agregá una figura</h2></div>
+    <p class="nota pad" style="padding:9px 13px 0">Un logo se arma apilando figuras.</p>
+    <div id="agregar" class="agregar"></div>
+
+    <div class="cabecerita sub">
+      <h2>Tu logo</h2>
+      <span class="cuenta" id="contadorFiguras"></span>
+    </div>
+    <p class="nota pad" style="padding:9px 13px 0">La de arriba tapa a las de abajo.</p>
+    <div id="figuras"></div>
+    <div class="filaBotones"><button class="chico plano" id="btnVaciar">Borrar todo</button></div>
+  </aside>
+
+  <div id="lienzoLogo">
+    <div id="marcoLogo" data-fondo="cuadros"><div id="logoSvg"></div><div id="marcoSel"></div></div>
+    <p class="nota centro">Arrastrá las figuras en el dibujo para acomodarlas.</p>
+    <div class="barraLienzo">
+      <div class="campo">
+        <label for="fondoLogo" title="Es sólo del editor: el logo se exporta con el fondo transparente">Fondo</label>
+        <select id="fondoLogo">
+          <option value="cuadros">cuadros (transparente)</option>
+          <option value="claro">claro</option>
+          <option value="oscuro">oscuro</option>
+        </select>
+      </div>
+      <button class="chico plano" id="verTamanos" title="Cómo se ve en chico, para íconos de app">▸ Prueba de legibilidad</button>
+    </div>
+    <div id="tiraTam" class="tira" hidden></div>
+  </div>
+
+  <aside class="der">
+    <div class="cabecerita"><h2>Propiedades</h2></div>
+    <div id="propsLogo"></div>
+  </aside>
+</main>
+
+<footer data-de="crear">
+  <div class="barraPie">
+    <h2>Pintar</h2>
+    <div id="pintando" class="pintando"></div>
+    <div id="paletaApp" class="paleta"></div>
+  </div>
+  <div class="barraPie sub">
+    <h2>Paletas de marcos</h2>
+    <div id="puntosPartida" class="tiraBotones"></div>
+  </div>
+</footer>
+
+
+<!-- =====================================================================
+     PESTAÑA: ANIMAR
+     ===================================================================== -->
+<main data-de="animar">
+  <div class="cambiaPanel">
+    <button data-panel="izq" data-activo="true">Capas</button>
+    <button data-panel="der">Animación</button>
+  </div>
+  <aside class="izq">
+    <div class="cabecerita"><h2>Capas</h2><span class="cuenta" id="contadorCapas"></span></div>
+    <div id="listaCapas"></div>
+  </aside>
+
+  <div id="lienzo">
+    <div id="marco" data-fondo="claro">
+      <div id="escena"></div>
+      <div id="resalte"></div>
+    </div>
+    <div class="barraLienzo">
+      <div class="campo">
+        <label for="inFondo">Fondo</label>
+        <select id="inFondo">
+          <option value="claro">claro</option>
+          <option value="oscuro">oscuro</option>
+          <option value="cuadros">cuadros</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="inTam">Tamaño</label>
+        <input type="range" id="inTam" min="140" max="600" step="10" value="320" style="width:110px">
+      </div>
+      <div class="campo">
+        <label for="inMargen" title="Agranda el área visible para que lo que entra desde afuera no se corte">Margen</label>
+        <input type="number" id="inMargen" min="0" max="200" step="5" value="0"><span class="um">%</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="der">
+    <div class="cabecerita"><h2>Animación</h2></div>
+    <div id="props"></div>
+  </aside>
+</main>
+
+<footer data-de="animar">
+  <div class="barraTiempo">
+    <button id="btnPlay" style="width:80px">▶ Play</button>
+    <button class="chico" id="btnInicio" title="Volver al inicio">⏮</button>
+    <span id="reloj">0.00s · 0%</span>
+    <div class="sep"></div>
+    <button class="chico" id="btnKf" title="Poner un keyframe donde está la aguja">+ Keyframe</button>
+    <button class="chico" id="btnBorrarKf">Borrar</button>
+    <div class="sep"></div>
+    <button class="chico" id="btnEscalonar" title="Reparte el arranque de cada capa en el tiempo">Escalonar</button>
+    <select id="inOrdenEsc" title="En qué orden entran las capas">
+      <option value="normal">de afuera hacia adentro</option>
+      <option value="inverso">de adentro hacia afuera</option>
+    </select>
+    <button class="chico plano" id="btnLimpiar">Limpiar todo</button>
+    <div class="crece"></div>
+    <span class="nota">Espacio = play · ← → = mover la aguja · doble clic en el carril = keyframe</span>
+  </div>
+  <div id="pistas">
+    <div class="filaRegla"><div class="esq"></div><div id="regla"></div></div>
+    <div id="filas"></div>
+    <div id="capaAguja"><i><div id="aguja"></div></i></div>
+  </div>
+</footer>
+
+
+<dialog id="dlg">
+  <div class="dlgCab">
+    <h1>Exportar</h1>
+    <div class="crece"></div>
+    <div class="campo">
+      <label for="inPrefijo" title="Nombra las clases para que no choquen con el resto del CSS de tu página">Prefijo</label>
+      <input type="text" id="inPrefijo" value="logo" size="10">
+    </div>
+    <button class="plano" id="btnCerrarDlg">Cerrar</button>
+  </div>
+  <div class="pestanas">
+    <button class="pestanaExp" data-modo="svg" data-activo="true">SVG animado</button>
+    <button class="pestanaExp" data-modo="html">HTML + CSS</button>
+    <button class="pestanaExp" data-modo="css">Solo CSS</button>
+  </div>
+  <div class="dlgCuerpo">
+    <p class="explica" id="explicaExp"></p>
+    <textarea class="codigo" id="salida" readonly spellcheck="false"></textarea>
+    <div class="dlgPie">
+      <button class="fuerte" id="btnCopiar">Copiar</button>
+      <button id="btnDescargar">Descargar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgBajar">
+  <div class="dlgCab">
+    <h1>Descargar el logo</h1>
+    <div class="crece"></div>
+    <button class="plano" id="btnCerrarBajar">Cerrar</button>
+  </div>
+  <div class="dlgCuerpo">
+    <div class="bloque">
+      <h2>Imagen (PNG)</h2>
+      <p class="explica">Es lo que sirve para casi todo: pegarlo en un documento, mandarlo por chat, subirlo a una red. Se abre en cualquier lado.</p>
+      <div class="fila">
+        <label for="pngTam">Tamaño</label>
+        <select id="pngTam">
+          <option value="256">256 px</option>
+          <option value="512" selected>512 px</option>
+          <option value="1024">1024 px — grande</option>
+        </select>
+        <label for="pngFondo">Fondo</label>
+        <select id="pngFondo">
+          <option value="transparente">transparente</option>
+          <option value="#ffffff">blanco</option>
+          <option value="#16150f">negro</option>
+        </select>
+        <div class="crece"></div>
+        <button class="fuerte" id="bajarPng">Descargar PNG</button>
+      </div>
+    </div>
+    <div class="bloque" style="border-top:1px solid var(--linea);padding-top:14px">
+      <h2>Vectorial (SVG)</h2>
+      <p class="explica">No pierde calidad por más que lo agrandes, y se puede editar. Es lo que querés para una página web o para un imprentero. Windows no lo abre de un doble clic.</p>
+      <div class="fila"><div class="crece"></div><button id="bajarSvg">Descargar SVG</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgPegar">
+  <div class="dlgCab">
+    <h1>Pegar el código del SVG</h1>
+    <div class="crece"></div>
+    <button class="plano" id="btnCerrarPegar">Cerrar</button>
+  </div>
+  <div class="dlgCuerpo">
+    <p class="explica">Pegá el <code>&lt;svg&gt;…&lt;/svg&gt;</code> entero. Sirve para traer un logo de afuera sin guardar un archivo.</p>
+    <textarea class="codigo" id="entrada" spellcheck="false" placeholder="&lt;svg viewBox=&quot;0 0 100 100&quot;&gt;…&lt;/svg&gt;"></textarea>
+    <div class="dlgPie"><button class="fuerte" id="btnUsarPegado">Usar este SVG</button></div>
+  </div>
+</dialog>
+
+<input type="file" id="fileSvg" accept=".svg,image/svg+xml" hidden>
+<input type="file" id="fileProy" accept=".json,application/json" hidden>
+<input type="file" id="fileLogo" accept=".json,application/json" hidden>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

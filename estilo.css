@@ -1,0 +1,381 @@
+:root {
+  --ink: #16150f; --paper: #faf9f7; --sunken: #f1efeb;
+  --linea: #e5e2dc; --tenue: #6b675e; --debil: #8b877d;
+  --rojo: #d94a52; --azul: #2f6ab0;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+/* ES: dvh y no vh: en el teléfono la barra del navegador aparece y desaparece, y
+       con vh el pie de la app queda tapado justo cuando se lo necesita. */
+html, body { height: 100%; height: 100dvh; }
+html { overflow: auto; }
+body {
+  font: 13px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif;
+  background: var(--paper); color: var(--ink);
+  display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ES: De 900 para arriba entran los tres paneles a la vez. Justo por debajo —una
+       ventana a media pantalla— no entran pero tampoco es un teléfono, así que
+       antes que recortar el panel derecho sin avisar, que la ventana scrollee.
+       Abajo de 700 se pasa a la planta de una columna. */
+@media (min-width: 700px) { body { min-width: 900px; } }
+
+/* Los botones que eligen panel sólo existen en pantalla chica. */
+.cambiaPanel { display: none; }
+
+/* ES: `hidden` tiene que ganar siempre. Cualquier regla nuestra con `display`
+       —y hay varias, en clases y en ids— le pasa por encima al estilo del
+       navegador, y el elemento queda a la vista con el atributo puesto. */
+[hidden] { display: none !important; }
+
+/* ES: Sin esto, una tira ancha (las paletas del pie) le impone su ancho a toda
+       la grilla y el panel derecho se va afuera de la pantalla. */
+body > * { min-width: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1 { font-size: 15px; font-weight: 600; }
+h2 {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--debil);
+}
+
+/* Sólo se ve la pestaña activa. */
+body[data-tab="crear"]  [data-de="animar"],
+body[data-tab="animar"] [data-de="crear"] { display: none; }
+
+/* ---------- Controles ---------- */
+button {
+  font-size: 12px; padding: 6px 12px; min-height: 30px;
+  border: 1px solid var(--linea); border-radius: 999px;
+  background: var(--paper); color: var(--ink); cursor: pointer; white-space: nowrap;
+}
+button:hover { border-color: #cdc8bf; }
+button:disabled { opacity: .35; cursor: default; }
+button.fuerte { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+button.fuerte:hover { background: #2a2820; }
+button.plano { border-color: transparent; color: var(--tenue); }
+button.plano:hover { background: var(--sunken); color: var(--ink); border-color: transparent; }
+button.chico { font-size: 11px; padding: 4px 10px; min-height: 26px; }
+button[data-activo="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+select, input[type="text"], input[type="number"] {
+  background: var(--paper); border: 1px solid var(--linea); border-radius: 7px;
+  padding: 5px 8px; min-height: 30px;
+}
+input[type="number"] { width: 62px; font: 11px var(--mono); text-align: right; }
+input[type="color"] {
+  width: 32px; height: 28px; padding: 0; border: 1px solid var(--linea);
+  border-radius: 6px; background: none; cursor: pointer; flex: none;
+}
+input[type="range"] { width: 100%; accent-color: var(--ink); }
+label { color: var(--tenue); font-size: 12px; }
+.sep { width: 1px; height: 20px; background: var(--linea); flex: none; }
+.crece { flex: 1; }
+.campo { display: flex; align-items: center; gap: 6px; }
+.um { color: var(--debil); font-size: 11px; }
+.nota { color: var(--tenue); font-size: 11.5px; line-height: 1.55; }
+.nota.caja { background: var(--sunken); border-radius: 8px; padding: 8px 10px; }
+.nota.pad { padding: 2px 13px 16px; }
+.nota.centro { text-align: center; max-width: 42ch; }
+
+/* ---------- Cabecera ---------- */
+header {
+  display: flex; align-items: center; gap: 9px; padding: 9px 14px;
+  border-bottom: 1px solid var(--linea); flex-wrap: wrap;
+}
+header .marca { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.tabs { display: flex; align-items: center; gap: 1px; background: var(--sunken); padding: 3px; border-radius: 999px; }
+.tabs button { border-color: transparent; background: none; min-height: 26px; padding: 4px 13px; }
+.flechaTab { color: var(--debil); font-size: 13px; padding: 0 1px; user-select: none; }
+.tabs button:hover { border-color: transparent; color: var(--ink); }
+.tabs button[data-activo="true"] { background: var(--paper); color: var(--ink); border-color: var(--linea); }
+.ctrl { display: flex; align-items: center; gap: 9px; flex: 1; flex-wrap: wrap; }
+
+/* ---------- Planta común de las dos pestañas ---------- */
+main { display: grid; grid-template-columns: 214px 1fr 300px; min-height: 0; }
+aside { min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+aside.izq { border-right: 1px solid var(--linea); }
+aside.der { border-left: 1px solid var(--linea); }
+.cabecerita {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 10px 13px; border-bottom: 1px solid var(--linea);
+  position: sticky; top: 0; background: var(--paper); z-index: 2; flex: none;
+}
+.cabecerita.sub { position: static; border-top: 1px solid var(--linea); }
+.cuenta { font: 10px var(--mono); color: var(--debil); }
+.filaBotones { display: flex; gap: 6px; padding: 4px 10px 14px; flex-wrap: wrap; }
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.presets button { padding: 6px 4px; font-size: 11.5px; }
+
+/* =====================================================================
+   PESTAÑA CREAR
+   ===================================================================== */
+#figuras { padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.capa .tipo {
+  width: 18px; flex: none; text-align: center; font-size: 12px; color: var(--tenue);
+}
+/* ES: Es lo primero que hay que hacer, así que pesa: son los botones más
+       grandes del panel y están arriba de todo. */
+.agregar { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 9px 10px 14px; }
+.agregar button {
+  padding: 9px 4px; font-size: 11.5px; text-align: center; line-height: 1.3;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 46px;
+}
+.agregar .ico { font-size: 16px; line-height: 1; }
+.agregar button:hover { background: var(--sunken); border-color: var(--ink); }
+
+.cabezaBloque { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* El pliegue de los ajustes finos. */
+.plegable {
+  width: 100%; text-align: left; border-color: transparent; color: var(--tenue);
+  border-radius: 8px; padding: 6px 8px;
+}
+.plegable:hover { background: var(--sunken); color: var(--ink); border-color: transparent; }
+#finos { display: flex; flex-direction: column; gap: 15px; padding-top: 4px; }
+
+#propsLogo { padding: 12px 13px 26px; display: flex; flex-direction: column; gap: 16px; }
+#propsLogo .bloque { display: flex; flex-direction: column; gap: 9px; }
+#propsLogo h2 .cuenta { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+#anillos { display: flex; flex-direction: column; gap: 3px; }
+.anillo {
+  display: flex; align-items: center; gap: 7px; padding: 5px 6px;
+  border: 1.5px solid transparent; border-radius: 9px; cursor: pointer;
+}
+.anillo:hover { background: var(--sunken); }
+.anillo[data-sel="true"] { border-color: var(--ink); background: var(--sunken); }
+.anillo input[type="text"] {
+  flex: 1; min-width: 0; font: 11px var(--mono); text-align: center;
+  padding: 3px 2px; min-height: 24px; border-radius: 5px;
+}
+.anillo em { font-style: normal; font-size: 10px; color: var(--debil); width: 38px; text-align: right; flex: none; }
+
+.paleta { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.paleta .muestra { width: 26px; height: 26px; border-radius: 7px; }
+.muestra {
+  width: 34px; height: 34px; border-radius: 8px; cursor: pointer; padding: 0;
+  min-height: 0; border: 1px solid rgba(0,0,0,0.12);
+}
+
+#lienzoLogo {
+  min-height: 0; overflow: auto; background: var(--sunken);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 18px;
+}
+/* ES: El fondo va en el marco, no en el SVG. El editor tiene que poder mostrar
+       que el logo se exporta transparente: antes el lienzo era blanco fijo y
+       componías contra un blanco que no existe en el archivo. */
+#marcoLogo { position: relative; border-radius: 12px; box-shadow: 0 2px 14px rgba(0,0,0,.10); flex: none; }
+#logoSvg svg { display: block; touch-action: none; border-radius: 12px; }
+#logoSvg svg [data-fig] { cursor: grab; }
+#marcoSel {
+  position: absolute; border: 1.5px dashed var(--azul); border-radius: 3px;
+  pointer-events: none; display: none; z-index: 2;
+}
+.pintando {
+  display: flex; align-items: center; gap: 6px; flex: none; font-size: 12px;
+  color: var(--tenue); padding-right: 10px; border-right: 1px solid var(--linea);
+  min-width: 148px; max-width: 220px; overflow: hidden; white-space: nowrap;
+}
+.muestra.chica { width: 15px; height: 15px; border-radius: 4px; flex: none; }
+.barraPie[data-apagado="true"] { opacity: .42; }
+.filaSlider { display: flex; align-items: center; gap: 8px; }
+.filaSlider input[type="range"] { flex: 1; min-width: 0; }
+.filaSlider input[type="number"] { flex: none; width: 66px; min-height: 26px; }
+.tira { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.tira .uno { text-align: center; }
+.tira .uno small { display: block; margin-top: 6px; font-size: 10px; color: var(--debil); }
+.tira svg { display: block; }
+.tab { padding: 7px 9px; border-radius: 7px; display: inline-block; }
+.tab.claro { background: #e8e6e1; }
+.tab.oscuro { background: #2b2a27; }
+
+.control label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 12px; margin-bottom: 5px; color: var(--ink);
+}
+.control label b { font-weight: 600; }
+.control label span { font: 11px var(--mono); color: var(--tenue); }
+.pista { display: flex; justify-content: space-between; font-size: 10px; color: var(--debil); margin-top: 2px; }
+.control.check { display: flex; align-items: flex-start; gap: 8px; }
+.control.check input { margin: 2px 0 0; flex: none; accent-color: var(--ink); }
+.control.check label { display: block; margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink); cursor: pointer; }
+#sliders { display: flex; flex-direction: column; gap: 15px; }
+
+footer[data-de="crear"] { border-top: 1px solid var(--linea); }
+.barraPie { display: flex; align-items: center; gap: 12px; padding: 9px 14px; min-width: 0; }
+.barraPie.sub { border-top: 1px solid var(--linea); }
+.barraPie h2 { flex: none; width: 118px; }
+.tiraBotones { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; flex: 1; min-width: 0; }
+.tiraBotones button { flex: none; }
+
+/* =====================================================================
+   PESTAÑA ANIMAR
+   ===================================================================== */
+#listaCapas { padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.capa {
+  display: flex; align-items: center; gap: 7px; padding: 6px 7px;
+  border: 1.5px solid transparent; border-radius: 9px; cursor: pointer;
+}
+.capa:hover { background: var(--sunken); }
+.capa[data-sel="true"] { border-color: var(--ink); background: var(--sunken); }
+.capa .muestra {
+  width: 14px; height: 14px; border-radius: 4px; flex: none;
+  border: 1px solid rgba(0,0,0,.14); min-height: 0;
+}
+.capa .nom { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capa[data-visible="false"] .nom { opacity: .4; text-decoration: line-through; }
+.icono { border: 0; background: none; padding: 2px 3px; min-height: 0; font-size: 12px; line-height: 1; opacity: .45; }
+.icono:hover { opacity: 1; border: 0; }
+.vacio { padding: 24px 16px; color: var(--debil); text-align: center; line-height: 1.6; font-size: 12px; }
+
+#lienzo {
+  min-height: 0; overflow: auto; background: var(--sunken);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px;
+}
+#marco { position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 14px rgba(0,0,0,.09); flex: none; }
+#marco[data-fondo="claro"], #marcoLogo[data-fondo="claro"] { background: #fff; }
+#marco[data-fondo="oscuro"], #marcoLogo[data-fondo="oscuro"] { background: #2b2a27; }
+#marco[data-fondo="cuadros"], #marcoLogo[data-fondo="cuadros"] {
+  background-color: #ecebe7;
+  background-image: linear-gradient(45deg, #d8d6d0 25%, transparent 25%, transparent 75%, #d8d6d0 75%),
+                    linear-gradient(45deg, #d8d6d0 25%, transparent 25%, transparent 75%, #d8d6d0 75%);
+  background-size: 16px 16px; background-position: 0 0, 8px 8px;
+}
+#escena, #escena svg { width: 100%; height: 100%; display: block; }
+#escena svg * { cursor: pointer; }
+#resalte { position: absolute; border: 1.5px dashed var(--azul); border-radius: 3px; pointer-events: none; display: none; }
+.barraLienzo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+#props { padding: 12px 13px 26px; display: flex; flex-direction: column; gap: 16px; }
+.bloque { display: flex; flex-direction: column; gap: 8px; }
+.fila { display: flex; align-items: center; gap: 8px; }
+.fila > label { width: 68px; flex: none; }
+.fila > input[type="range"] { flex: 1; }
+.fila > input[type="number"] { flex: none; }
+.fila > select, .fila > input[type="text"] { flex: 1; min-width: 0; }
+.enKf { color: var(--azul); }
+
+/* Línea de tiempo */
+footer[data-de="animar"] { border-top: 1px solid var(--linea); display: flex; flex-direction: column; height: 208px; }
+.barraTiempo { display: flex; align-items: center; gap: 8px; padding: 8px 13px; border-bottom: 1px solid var(--linea); flex-wrap: wrap; }
+#reloj { font: 11px var(--mono); color: var(--tenue); min-width: 92px; }
+#pistas { flex: 1; overflow-y: auto; position: relative; }
+.filaRegla { display: grid; grid-template-columns: 124px 1fr; position: sticky; top: 0; z-index: 3; }
+.filaRegla .esq { background: var(--sunken); border-right: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+#regla { position: relative; height: 21px; background: var(--sunken); border-bottom: 1px solid var(--linea); cursor: pointer; }
+.tick { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,.07); }
+.tick i { position: absolute; top: 3px; left: 4px; font: 10px var(--mono); color: var(--debil); font-style: normal; }
+.pista { display: grid; grid-template-columns: 124px 1fr; align-items: center; height: 30px; border-bottom: 1px solid var(--linea); }
+.pista:hover, .pista[data-sel="true"] { background: var(--sunken); }
+.pista .rot {
+  padding: 0 11px; font-size: 12px; color: var(--tenue); cursor: pointer; height: 100%;
+  display: flex; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-right: 1px solid var(--linea);
+}
+.pista[data-sel="true"] .rot { color: var(--ink); }
+.carril { position: relative; height: 100%; cursor: crosshair; }
+.carril::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
+  margin-top: -1px; background: rgba(0,0,0,.05);
+}
+.carril[data-tiene="true"]::before { background: rgba(22,21,15,.16); }
+.kf {
+  position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px;
+  background: var(--ink); border: 1.5px solid var(--paper); border-radius: 2px;
+  transform: rotate(45deg); cursor: grab;
+}
+.kf[data-sel="true"] { background: var(--azul); box-shadow: 0 0 0 2px rgba(47,106,176,.3); }
+#capaAguja { position: absolute; inset: 0; pointer-events: none; display: grid; grid-template-columns: 124px 1fr; }
+#capaAguja > i { grid-column: 2; position: relative; }
+#aguja { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--rojo); z-index: 4; }
+#aguja::after {
+  content: ''; position: absolute; top: 0; left: -4px;
+  border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; border-top: 6px solid var(--rojo);
+}
+
+/* ---------- Diálogos ---------- */
+dialog {
+  background: var(--paper); color: var(--ink); border: 1px solid var(--linea);
+  border-radius: 14px; padding: 0; width: min(880px, 94vw); max-height: 88vh;
+  box-shadow: 0 18px 60px rgba(0,0,0,.22);
+}
+dialog::backdrop { background: rgba(22,21,15,.34); }
+.dlgCab { display: flex; align-items: center; gap: 10px; padding: 13px 17px; border-bottom: 1px solid var(--linea); }
+.pestanas { display: flex; gap: 6px; padding: 12px 17px 0; }
+.dlgCuerpo { padding: 12px 17px 17px; display: flex; flex-direction: column; gap: 11px; }
+textarea.codigo {
+  width: 100%; height: min(44vh, 360px); background: var(--sunken); border: 1px solid var(--linea);
+  border-radius: 9px; padding: 11px 13px; font: 11.5px/1.65 var(--mono); resize: vertical;
+  white-space: pre; overflow: auto;
+}
+.dlgPie { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.explica { color: var(--tenue); font-size: 12px; line-height: 1.6; }
+.explica code { background: var(--sunken); padding: 1px 5px; border-radius: 4px; font: 11px var(--mono); }
+
+/* ---------- Aviso ---------- */
+#aviso {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px);
+  background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 999px;
+  font-size: 12px; z-index: 99; opacity: 0; pointer-events: none;
+  transition: opacity .18s, transform .18s;
+  margin-bottom: env(safe-area-inset-bottom);
+}
+#aviso[data-visible="true"] { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 1100px) { main { grid-template-columns: 180px 1fr 258px; } }
+
+/* =====================================================================
+   ES: Teléfono. Una columna: el dibujo arriba, y abajo UN panel de los dos,
+       el que elijan los botones. La línea de tiempo se achica pero no se va:
+       sin ella el animador no es nada.
+   ===================================================================== */
+@media (max-width: 699px) {
+  main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1.05fr);
+    grid-template-areas: "lienzo" "cambia" "panel";
+  }
+  #lienzoLogo, #lienzo { grid-area: lienzo; padding: 12px; gap: 12px; }
+
+  .cambiaPanel {
+    grid-area: cambia; display: flex; gap: 3px; padding: 6px 8px;
+    background: var(--sunken); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea);
+  }
+  .cambiaPanel button { flex: 1; min-height: 32px; border-color: transparent; background: none; }
+  /* `color` también: la regla global de [data-activo] pone el texto en papel, y
+     sobre un fondo de papel eso es un botón vacío. */
+  .cambiaPanel button[data-activo="true"] { background: var(--paper); color: var(--ink); border-color: var(--linea); }
+
+  aside { grid-area: panel; border: 0 !important; }
+  body[data-panel="izq"] aside.der,
+  body[data-panel="der"] aside.izq { display: none; }
+
+  header { padding: 7px 10px; gap: 7px; row-gap: 7px; }
+  header .marca { width: 100%; font-size: 13px; }
+  .ctrl { flex: 1 0 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+  .ctrl .crece { flex: 0 0 4px; }
+  .ctrl > * { flex: none; }
+  .sep { display: none; }
+
+  /* El lienzo manda: que no lo empuje la tira de tamaños. */
+  #logoSvg svg { max-width: 100%; height: auto; }
+  .tira { gap: 12px; }
+  .tira .uno small { font-size: 9px; }
+  .nota.centro { display: none; }
+
+  /* Línea de tiempo apretada, y los rombos con más zona de toque. */
+  footer[data-de="animar"] { height: 168px; }
+  .filaRegla, .pista, #capaAguja { grid-template-columns: 92px 1fr; }
+  .barraTiempo { gap: 6px; padding: 7px 9px; }
+  .barraTiempo .nota { display: none; }
+  .kf::after { content: ''; position: absolute; inset: -9px; }
+
+  .barraPie { padding: 7px 9px; gap: 8px; }
+  .barraPie h2 { width: auto; font-size: 10px; }
+  .agregar { grid-template-columns: 1fr 1fr 1fr; }
+
+  dialog { width: 100vw; max-width: 100vw; max-height: 92dvh; border-radius: 14px 14px 0 0; margin-bottom: 0; }
+  textarea.codigo { height: 40dvh; }
+}
